@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EEE HACKON 2026 — SKCET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0b1f3a;
+    --navy-2:#0f2a4d;
+    --paper:#f4f6f9;
+    --panel:#ffffff;
+    --line:#e2e6ec;
+    --amber:#e8a33d;
+    --amber-dark:#c98420;
+    --teal:#1fa88b;
+    --text:#152238;
+    --text-mu:#5b6b81;
+    --danger:#d94f4f;
+    --radius:8px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--paper);
+    color:var(--text);
+    line-height:1.6;
+  }
+  h1,h2,h3{ font-family:'Sora', sans-serif; font-weight:700; color:var(--navy); }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; }
+  .wrap{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- reveal-on-scroll ---------- */
+  .reveal{ opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in-view{ opacity:1; transform:translateY(0); }
+  .reveal-stagger.in-view > *{ opacity:1; transform:translateY(0); }
+  .reveal-stagger > *{ opacity:0; transform:translateY(16px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal-stagger.in-view > *:nth-child(1){ transition-delay:.05s; }
+  .reveal-stagger.in-view > *:nth-child(2){ transition-delay:.12s; }
+  .reveal-stagger.in-view > *:nth-child(3){ transition-delay:.19s; }
+  .reveal-stagger.in-view > *:nth-child(4){ transition-delay:.26s; }
+  @media (prefers-reduced-motion: reduce){
+    .reveal, .reveal-stagger > *{ opacity:1; transform:none; transition:none; }
+  }
+
+  /* ---------- sticky nav ---------- */
+  nav.site-nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,31,58,0.92); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav-inner{
+    max-width:1080px; margin:0 auto; padding:14px 24px;
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+  }
+  .nav-brand{
+    display:flex; align-items:center; gap:9px;
+    font-family:'Sora', sans-serif; font-weight:700; color:#fff; font-size:15px; letter-spacing:.01em;
+  }
+  .nav-brand .spark{
+    width:9px; height:9px; border-radius:50%; background:var(--amber);
+    box-shadow:0 0 8px var(--amber); animation:spark-pulse 1.8s ease-in-out infinite;
+  }
+  @keyframes spark-pulse{ 0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.5; transform:scale(0.7);} }
+  .nav-links{ display:flex; align-items:center; gap:22px; }
+  .nav-links a.nlink{
+    font-size:13.5px; color:#c3ceda; font-weight:500; transition:color .15s ease; white-space:nowrap;
+  }
+  .nav-links a.nlink:hover{ color:#fff; }
+  .nav-cta{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:.05em;
+    color:var(--navy); background:var(--amber); padding:8px 15px; border-radius:20px;
+    display:inline-flex; align-items:center; gap:6px; font-weight:600;
+    transition:transform .15s ease, box-shadow .15s ease; white-space:nowrap; text-decoration:none;
+  }
+  .nav-cta:hover{ transform:translateY(-1px); box-shadow:0 6px 16px rgba(232,163,61,0.4); }
+  @media(max-width:720px){
+    .nav-links .nlink{ display:none; }
+  }
+
+  /* ---------- header / hero ---------- */
+  header.top{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, #123a63 100%);
+    color:#fff;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size:38px 38px;
+    animation:grid-drift 26s linear infinite;
+  }
+  @keyframes grid-drift{ from{ background-position:0 0, 0 0; } to{ background-position:38px 38px, -38px 38px; } }
+
+  .pulse-line-wrap{ position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .pulse-line-wrap svg{ position:absolute; opacity:0.55; }
+  .pulse-line-wrap path{
+    fill:none; stroke:var(--teal); stroke-width:1.4;
+    stroke-dasharray:8 10; animation:trace-flow 6s linear infinite;
+  }
+  .pulse-line-wrap .pl2 path{ stroke:var(--amber); animation-duration:8s; animation-direction:reverse; }
+  @keyframes trace-flow{ to{ stroke-dashoffset:-360; } }
+
+  .glow-orb{
+    position:absolute; border-radius:50%; filter:blur(60px); pointer-events:none; z-index:0;
+    animation:orb-float 9s ease-in-out infinite;
+  }
+  .orb-1{ width:280px; height:280px; background:rgba(31,168,139,0.35); top:-80px; right:-60px; }
+  .orb-2{ width:220px; height:220px; background:rgba(232,163,61,0.28); bottom:-70px; left:8%; animation-delay:2.5s; }
+  @keyframes orb-float{ 0%,100%{ transform:translateY(0) scale(1);} 50%{ transform:translateY(-18px) scale(1.06);} }
+  .top-inner{ position:relative; z-index:1; padding:64px 0 56px; }
+  .badge{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--amber);
+    background:rgba(232,163,61,0.12); border:1px solid rgba(232,163,61,0.35);
+    padding:6px 14px; border-radius:20px; margin-bottom:22px;
+  }
+  .badge .dot{ width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 6px var(--teal); }
+  header.top h1{
+    color:#fff; font-size:clamp(32px,5.2vw,54px); line-height:1.06; margin-bottom:16px; max-width:15ch;
+  }
+  header.top .sub{
+    color:#c3ceda; max-width:60ch; font-size:16px; margin-bottom:32px;
+  }
+  .meta-row{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:1px; background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.12); border-radius:var(--radius); overflow:hidden;
+    max-width:760px;
+  }
+  .meta-item{ background:rgba(255,255,255,0.04); padding:16px 18px; transition:background .2s ease; }
+  .meta-item:hover{ background:rgba(255,255,255,0.09); }
+  .meta-item .k{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em;
+    text-transform:uppercase; color:#93a4bb; margin-bottom:6px; }
+  .meta-item .v{ font-weight:600; font-size:15px; color:#fff; }
+
+  /* ---------- section shells ---------- */
+  section{ padding:64px 0; }
+  .sec-label{
+    font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.16em;
+    text-transform:uppercase; color:var(--teal); margin-bottom:10px;
+  }
+  .sec-title{ font-size:clamp(24px,3.4vw,32px); margin-bottom:34px; }
+
+  /* ---------- about / tracks ---------- */
+  .about-grid{ display:grid; grid-template-columns:1fr; gap:20px; }
+  @media(min-width:760px){ .about-grid{ grid-template-columns:1.1fr 1fr; align-items:start; } }
+  .about-copy p{ color:var(--text-mu); margin-bottom:14px; max-width:58ch; }
+  .rules-panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px 24px;
+  }
+  .rules-panel h3{ font-size:15px; margin-bottom:14px; }
+  .rules-panel ul{ list-style:none; }
+  .rules-panel li{
+    display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); color:var(--text-mu); font-size:14px;
+  }
+  .rules-panel li:last-child{ border-bottom:none; }
+  .rules-panel li::before{ content:'—'; color:var(--amber-dark); flex-shrink:0; }
+
+  .track-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:36px;
+  }
+  .track-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; border-top:3px solid var(--teal);
+    transition:transform .22s ease, box-shadow .22s ease;
+  }
+  .track-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 14px 28px rgba(11,31,58,0.1);
+  }
+  .track-card:nth-child(2){ border-top-color:var(--amber); }
+  .track-card:nth-child(3){ border-top-color:#6b7fd6; }
+  .track-card:nth-child(4){ border-top-color:#d9738f; }
+  .track-card .tag{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-mu); margin-bottom:8px; text-transform:uppercase; letter-spacing:.08em;}
+  .track-card h3{ font-size:16px; margin-bottom:8px; }
+  .track-card p{ font-size:13.5px; color:var(--text-mu); }
+
+  /* ---------- form ---------- */
+  .form-panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:32px; box-shadow:0 1px 3px rgba(11,31,58,0.04);
+  }
+  .form-grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+  @media(min-width:680px){ .form-grid.two{ grid-template-columns:1fr 1fr; } }
+  .field{ display:flex; flex-direction:column; gap:7px; }
+  .field label{ font-size:13px; font-weight:600; color:var(--navy); }
+  .field .hint{ font-size:12px; color:var(--text-mu); font-weight:400; }
+  input, select, textarea{
+    font-family:'Inter', sans-serif; font-size:14.5px; color:var(--text);
+    border:1px solid var(--line); border-radius:6px; padding:11px 13px;
+    background:#fbfcfd; transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  input:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(31,168,139,0.14);
+  }
+  textarea{ resize:vertical; min-height:80px; }
+
+  .members-block{ border:1px dashed var(--line); border-radius:8px; padding:16px; }
+  .member-row{ display:grid; grid-template-columns:1fr 1fr auto; gap:10px; margin-bottom:10px; }
+  .member-row:last-child{ margin-bottom:0; }
+  .icon-btn{
+    background:none; border:1px solid var(--line); border-radius:6px; width:38px; height:38px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--danger);
+    font-size:16px; transition:all .15s ease;
+  }
+  .icon-btn:hover{ background:rgba(217,79,79,0.08); border-color:var(--danger); }
+  .add-member{
+    margin-top:4px; font-family:'JetBrains Mono', monospace; font-size:12.5px;
+    color:var(--teal); background:none; border:1px dashed var(--teal); border-radius:6px;
+    padding:9px 14px; cursor:pointer; transition:all .15s ease;
+  }
+  .add-member:hover{ background:rgba(31,168,139,0.08); }
+
+  .submit-row{ display:flex; align-items:center; gap:16px; margin-top:8px; flex-wrap:wrap; }
+  .btn{
+    font-family:'Sora', sans-serif; font-weight:600; font-size:14.5px;
+    padding:13px 26px; border-radius:7px; border:none; cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn.primary{ background:var(--amber); color:#1a1204; }
+  .btn.primary:hover{ box-shadow:0 6px 18px rgba(232,163,61,0.35); transform:translateY(-1px); }
+  .form-note{ font-size:12.5px; color:var(--text-mu); }
+  .form-msg{ font-size:13.5px; padding:10px 14px; border-radius:6px; display:none; }
+  .form-msg.show{ display:block; }
+  .form-msg.ok{ background:rgba(31,168,139,0.1); color:#0f6e59; border:1px solid rgba(31,168,139,0.3); }
+  .form-msg.err{ background:rgba(217,79,79,0.08); color:#a03535; border:1px solid rgba(217,79,79,0.3); }
+
+  /* ---------- table ---------- */
+  .table-toolbar{ display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .count-pill{
+    font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--navy);
+    background:rgba(31,168,139,0.1); border:1px solid rgba(31,168,139,0.25);
+    padding:5px 12px; border-radius:16px;
+  }
+  .btn.ghost{
+    background:none; border:1px solid var(--line); color:var(--navy); font-size:13px; padding:10px 16px;
+  }
+  .btn.ghost:hover{ border-color:var(--navy); }
+
+  .table-scroll{ overflow-x:auto; border:1px solid var(--line); border-radius:10px; background:var(--panel); }
+  table{ width:100%; border-collapse:collapse; min-width:760px; }
+  thead th{
+    text-align:left; font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--text-mu); background:#f7f9fb;
+    padding:13px 16px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  tbody td{ padding:14px 16px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:top; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr:hover{ background:#fafbfd; }
+  .track-pill{
+    display:inline-block; font-size:11.5px; font-family:'JetBrains Mono', monospace;
+    padding:4px 10px; border-radius:14px; background:rgba(107,127,214,0.12); color:#4453a8;
+  }
+  .empty-row td{ text-align:center; color:var(--text-mu); padding:40px 16px; font-size:14px; }
+  .del-btn{
+    background:none; border:none; color:var(--danger); cursor:pointer; font-size:13px;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .del-btn:hover{ text-decoration:underline; }
+
+  footer{
+    background:var(--navy); color:#a9b6c9; padding:52px 0 34px; text-align:center; font-size:13px;
+  }
+  footer strong{ color:#fff; }
+  .footer-cta{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Sora', sans-serif; font-weight:600; font-size:14.5px;
+    color:var(--navy); background:var(--amber); padding:13px 26px; border-radius:8px;
+    margin-bottom:26px; transition:transform .15s ease, box-shadow .15s ease; text-decoration:none;
+  }
+  .footer-cta:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(232,163,61,0.3); }
+  .footer-fine{ margin-top:16px; color:#7488a1; }
+
+  @media(max-width:679px){
+    .member-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <div class="nav-brand"><span class="spark"></span> EEE HACKON</div>
+    <div class="nav-links">
+      <a class="nlink" href="#about">About</a>
+      <a class="nlink" href="#register">Register</a>
+      <a class="nlink" href="#teams">Teams</a>
+    </div>
+    <a class="nav-cta" href="https://www.skcet.ac.in" target="_blank" rel="noopener">Visit SKCET ↗</a>
+  </div>
+</nav>
+
+<header class="top">
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="pulse-line-wrap">
+    <svg class="pl1" viewBox="0 0 900 300" preserveAspectRatio="none" width="900" height="300" style="top:10px; left:-60px;">
+      <path d="M0,60 L180,60 L210,20 L260,120 L300,60 L900,60"/>
+    </svg>
+    <svg class="pl2" viewBox="0 0 900 300" preserveAspectRatio="none" width="900" height="300" style="bottom:-10px; right:-80px;">
+      <path d="M900,220 L700,220 L670,180 L610,260 L560,220 L0,220"/>
+    </svg>
+  </div>
+  <div class="wrap top-inner">
+    <div class="badge"><span class="dot"></span> Dept. of EEE — Annual Event</div>
+    <h1 class="reveal in-view">EEE HACKON 2026</h1>
+    <p class="sub">The annual 24-hour hackathon by the Department of Electronics &amp; Electrical Engineering, Sri Krishna College of Engineering and Technology (SKCET), Coimbatore — build real solutions in EVs, embedded systems and renewable energy.</p>
+
+    <div class="meta-row reveal-stagger in-view">
+      <div class="meta-item"><div class="k">Dates</div><div class="v">Sep 12–13, 2026</div></div>
+      <div class="meta-item"><div class="k">Venue</div><div class="v">EEE Block, SKCET</div></div>
+      <div class="meta-item"><div class="k">Team size</div><div class="v">2 – 4 members</div></div>
+      <div class="meta-item"><div class="k">Reg. deadline</div><div class="v">Sep 5, 2026</div></div>
+    </div>
+
+    <a href="https://www.skcet.ac.in" target="_blank" rel="noopener" class="mono" style="display:inline-flex; align-items:center; gap:6px; margin-top:26px; font-size:13px; color:#93a4bb; transition:color .15s ease;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#93a4bb'">
+      Explore the SKCET campus &amp; departments ↗
+    </a>
+  </div>
+</header>
+
+<section class="wrap" id="about">
+  <div class="sec-label reveal">About the event</div>
+  <h2 class="sec-title reveal">24 hours. One problem statement. Real hardware.</h2>
+
+  <div class="about-grid reveal">
+    <div class="about-copy">
+      <p>EEE HACKON is SKCET's yearly hackathon run by the Electronics &amp; Electrical Engineering department, open to students who want to prototype real solutions rather than just slides — think working circuits, embedded code and functioning demos.</p>
+      <p>Teams pick a track, build for 24 hours with mentor support from faculty and industry judges, and demo live on the final day. Open to all SKCET departments; EEE students get priority track access.</p>
+    </div>
+    <div class="rules-panel">
+      <h3>Quick eligibility &amp; rules</h3>
+      <ul>
+        <li>Open to all SKCET UG/PG students, any department</li>
+        <li>Teams of 2–4; at least one member from EEE preferred</li>
+        <li>Bring your own laptop; basic hardware kits provided</li>
+        <li>Original work only — built during the event window</li>
+        <li>One registration per team; edits allowed till the deadline</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="track-grid reveal-stagger reveal">
+    <div class="track-card">
+      <div class="tag">Track 01</div>
+      <h3>EV &amp; Mobility</h3>
+      <p>Battery management, motor control, charging infrastructure ideas.</p>
+    </div>
+    <div class="track-card">
+      <div class="tag">Track 02</div>
+      <h3>Renewable Energy</h3>
+      <p>Solar/microgrid monitoring, energy efficiency and smart metering.</p>
+    </div>
+    <div class="track-card">
+      <div class="tag">Track 03</div>
+      <h3>Embedded &amp; IoT</h3>
+      <p>Sensor systems, microcontroller-based automation and safety devices.</p>
+    </div>
+    <div class="track-card">
+      <div class="tag">Track 04</div>
+      <h3>Smart Grid &amp; Automation</h3>
+      <p>Grid monitoring, fault detection and industrial automation concepts.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="register">
+  <div class="sec-label reveal">Team registration</div>
+  <h2 class="sec-title reveal">Register your team</h2>
+
+  <div class="form-panel reveal">
+    <form id="regForm">
+      <div class="form-grid two" style="margin-bottom:18px;">
+        <div class="field">
+          <label for="teamName">Team name</label>
+          <input type="text" id="teamName" required placeholder="e.g. Circuit Breakers">
+        </div>
+        <div class="field">
+          <label for="track">Track</label>
+          <select id="track" required>
+            <option value="" disabled selected>Select a track</option>
+            <option>EV &amp; Mobility</option>
+            <option>Renewable Energy</option>
+            <option>Embedded &amp; IoT</option>
+            <option>Smart Grid &amp; Automation</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid two" style="margin-bottom:18px;">
+        <div class="field">
+          <label for="leaderName">Team leader name</label>
+          <input type="text" id="leaderName" required placeholder="Full name">
+        </div>
+        <div class="field">
+          <label for="rollNo">College ID / roll number</label>
+          <input type="text" id="rollNo" required placeholder="e.g. 24EEE045">
+        </div>
+      </div>
+
+      <div class="form-grid two" style="margin-bottom:18px;">
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" required placeholder="leader@college.edu">
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input type="tel" id="phone" required pattern="[0-9+ ]{10,15}" placeholder="10-digit mobile number">
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:18px;">
+        <label>Team members <span class="hint">(add teammates other than the leader — up to 3)</span></label>
+        <div class="members-block" id="membersBlock">
+          <div class="member-row">
+            <input type="text" placeholder="Member name" class="member-name">
+            <input type="text" placeholder="Department / Year, e.g. EEE 2nd yr" class="member-dept">
+            <button type="button" class="icon-btn" onclick="removeMember(this)" title="Remove">✕</button>
+          </div>
+        </div>
+        <button type="button" class="add-member" id="addMemberBtn">+ Add member</button>
+      </div>
+
+      <div class="field" style="margin-bottom:26px;">
+        <label for="idea">Idea brief <span class="hint">(2–3 lines on what you plan to build)</span></label>
+        <textarea id="idea" required placeholder="Briefly describe your problem statement or idea..."></textarea>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn primary">Submit registration</button>
+        <span class="form-note">Your team will appear in the table below instantly.</span>
+      </div>
+      <div class="form-msg" id="formMsg"></div>
+    </form>
+  </div>
+</section>
+
+<section class="wrap" id="teams">
+  <div class="sec-label reveal">Live roster</div>
+  <h2 class="sec-title reveal">Registered teams</h2>
+
+  <div class="table-toolbar reveal">
+    <span class="count-pill" id="countPill">0 teams registered</span>
+    <button class="btn ghost" id="exportBtn">Export CSV</button>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Team</th>
+          <th>Track</th>
+          <th>Leader</th>
+          <th>College ID</th>
+          <th>Members</th>
+          <th>Contact</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="teamsBody">
+        <tr class="empty-row"><td colspan="8">No teams registered yet — be the first to sign up above.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="footer-cta" href="https://www.skcet.ac.in" target="_blank" rel="noopener">Visit skcet.ac.in ↗</a>
+    <div class="footer-fine">
+      Department of Electronics &amp; Electrical Engineering · <strong>Sri Krishna College of Engineering and Technology</strong>, Coimbatore
+    </div>
+  </div>
+</footer>
+
+<script>
+  // reveal-on-scroll
+  const revealEls = document.querySelectorAll('.reveal:not(.in-view)');
+  if ('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+  } else {
+    revealEls.forEach(el => el.classList.add('in-view'));
+  }
+
+  let teams = [];
+  let idCounter = 1;
+
+  const membersBlock = document.getElementById('membersBlock');
+  const addMemberBtn = document.getElementById('addMemberBtn');
+  const form = document.getElementById('regForm');
+  const formMsg = document.getElementById('formMsg');
+  const teamsBody = document.getElementById('teamsBody');
+  const countPill = document.getElementById('countPill');
+  const exportBtn = document.getElementById('exportBtn');
+
+  addMemberBtn.addEventListener('click', () => {
+    const rows = membersBlock.querySelectorAll('.member-row').length;
+    if (rows >= 3) return;
+    const row = document.createElement('div');
+    row.className = 'member-row';
+    row.innerHTML = `
+      <input type="text" placeholder="Member name" class="member-name">
+      <input type="text" placeholder="Department / Year, e.g. EEE 2nd yr" class="member-dept">
+      <button type="button" class="icon-btn" onclick="removeMember(this)" title="Remove">✕</button>
+    `;
+    membersBlock.appendChild(row);
+  });
+
+  function removeMember(btn){
+    const rows = membersBlock.querySelectorAll('.member-row');
+    if (rows.length <= 1) { btn.closest('.member-row').querySelectorAll('input').forEach(i => i.value=''); return; }
+    btn.closest('.member-row').remove();
+  }
+
+  function showMsg(text, type){
+    formMsg.textContent = text;
+    formMsg.className = 'form-msg show ' + type;
+    setTimeout(() => formMsg.classList.remove('show'), 4000);
+  }
+
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function renderTable(){
+    countPill.textContent = teams.length + (teams.length === 1 ? ' team registered' : ' teams registered');
+    if (teams.length === 0){
+      teamsBody.innerHTML = '<tr class="empty-row"><td colspan="8">No teams registered yet — be the first to sign up above.</td></tr>';
+      return;
+    }
+    teamsBody.innerHTML = teams.map((t, i) => `
+      <tr>
+        <td class="mono">${i+1}</td>
+        <td><strong>${escapeHtml(t.teamName)}</strong></td>
+        <td><span class="track-pill">${escapeHtml(t.track)}</span></td>
+        <td>${escapeHtml(t.leaderName)}</td>
+        <td class="mono">${escapeHtml(t.rollNo)}</td>
+        <td>${t.members.length ? escapeHtml(t.members.map(m => m.name).filter(Boolean).join(', ')) : '—'}</td>
+        <td>
+          <div style="font-size:13px;">${escapeHtml(t.email)}</div>
+          <div style="font-size:12.5px; color:var(--text-mu);" class="mono">${escapeHtml(t.phone)}</div>
+        </td>
+        <td><button class="del-btn" onclick="deleteTeam(${t.id})">Remove</button></td>
+      </tr>
+    `).join('');
+  }
+
+  function deleteTeam(id){
+    teams = teams.filter(t => t.id !== id);
+    renderTable();
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const teamName = document.getElementById('teamName').value.trim();
+    const track = document.getElementById('track').value;
+    const leaderName = document.getElementById('leaderName').value.trim();
+    const rollNo = document.getElementById('rollNo').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const idea = document.getElementById('idea').value.trim();
+
+    if (!teamName || !track || !leaderName || !rollNo || !email || !phone || !idea){
+      showMsg('Please fill in all required fields.', 'err');
+      return;
+    }
+
+    const memberRows = Array.from(membersBlock.querySelectorAll('.member-row'));
+    const members = memberRows.map(row => ({
+      name: row.querySelector('.member-name').value.trim(),
+      dept: row.querySelector('.member-dept').value.trim()
+    })).filter(m => m.name);
+
+    teams.push({
+      id: idCounter++,
+      teamName, track, leaderName, rollNo, email, phone, idea, members
+    });
+
+    renderTable();
+    showMsg('Team registered successfully — see it in the table below.', 'ok');
+    form.reset();
+    // reset members block to a single empty row
+    membersBlock.innerHTML = `
+      <div class="member-row">
+        <input type="text" placeholder="Member name" class="member-name">
+        <input type="text" placeholder="Department / Year, e.g. EEE 2nd yr" class="member-dept">
+        <button type="button" class="icon-btn" onclick="removeMember(this)" title="Remove">✕</button>
+      </div>`;
+    document.getElementById('teams').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+
+  exportBtn.addEventListener('click', () => {
+    if (teams.length === 0){ showMsg('No registrations to export yet.', 'err'); return; }
+    const header = ['Team Name','Track','Leader','College ID','Members','Email','Phone','Idea Brief'];
+    const rows = teams.map(t => [
+      t.teamName, t.track, t.leaderName, t.rollNo,
+      t.members.map(m => m.name).join('; '),
+      t.email, t.phone, t.idea.replace(/\n/g,' ')
+    ]);
+    const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'eee_hackon_2026_registrations.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+
+</body>
+</html>
